@@ -9,6 +9,11 @@ request ID.
 
 '''
 import threading
+import time
+import csv
+import os
+
+_metrics_lock = threading.Lock()
 
 from cyberdome.data_paths import ACCESS_REQUESTS_FILE
 from cyberdome.jsonl import append_with_next_id
@@ -77,8 +82,41 @@ def request_access_decision(access_request):
         print(f"{reason} (access request {access_request['ID']})")
         return {'request_id': access_request['ID'], 'access_decision': 0, 'reason': reason, 'decided_by': 'Web UI', 'http_status': 503}
 
+    started = time.perf_counter()
+
     node.send_message_to_node(ACCESS_PROXY_ID, access_request)
     decision = node.wait_for_access_decision(access_request['ID'], ACCESS_DECISION_TIMEOUT)
+
+    latency_ms = (time.perf_counter() - started) * 1000
+
+    metrics_file = os.environ.get("CYBERDOME_AUTHZ_METRICS")
+
+    if metrics_file:
+        try:
+            with _metrics_lock:
+                with open(metrics_file, "a", newline="") as file:
+                    writer = csv.writer(file)
+
+                    if file.tell() == 0:
+                        writer.writerow([
+                            "timestamp",
+                            "request_id",
+                            "authorization_latency_ms",
+                            "decision",
+                            "policy_id",
+                            "timeout"
+                        ])
+
+                    writer.writerow([
+                        time.time(),
+                        access_request["ID"],
+                        round(latency_ms, 4),
+                        decision.get("decision", "UNKNOWN") if decision else "TIMEOUT",
+                        decision.get("policy_id", "") if decision else "",
+                        decision is None
+                    ])
+        except OSError as error:
+            print(f"Metrics logging failed: {error}")
     if decision is None:
         print(f"No verdict for access request {access_request['ID']} within {ACCESS_DECISION_TIMEOUT}s")
     return decision

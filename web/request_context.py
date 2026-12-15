@@ -80,6 +80,11 @@ def remember_device(username, device_id):
 
 @functools.lru_cache(maxsize=1024)
 def location_of(ip):
+    # Local testing only: simulate a country without changing IP.
+    if os.environ.get("CYBERDOME_LAB_MODE") == "1":
+        simulated_country = os.environ.get("CYBERDOME_TEST_COUNTRY", "").upper()
+        if simulated_country in {"SE", "KE", "ZZ"}:
+            return simulated_country
     # The country code of an IP address (for example 'SE'), the same format as the
     # risk lists in policyConfiguration.yml. Each IP is looked up once per process.
     try:

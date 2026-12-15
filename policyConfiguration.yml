@@ -2,11 +2,13 @@ accessFrequencyMaxRequests: 30
 accessFrequencyWindowMinutes: 5
 adminMinTrustScore: 0.75
 highRiskLocations:
-- KP
+  - ZZ
+
 lowRiskLocations:
-- SE
+  - SE
+
 mediumRiskLocations:
-- KE
+  - KE
 periodEndInput: 06:00:00
 periodStartInput: 00:00:00
 privilegedRoles:
@@ -68,7 +70,7 @@ resources:
     minTrustScore: 0.75
     path: /resource-2
     writeRoles: []
-riskMode: static
+riskMode: adaptive
 riskModel:
   accessFrequency:
     capRatio: 4
