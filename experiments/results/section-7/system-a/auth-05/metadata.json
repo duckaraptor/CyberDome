@@ -1,0 +1,8 @@
+{
+  "prepared_at": "2026-12-07T16:49:59.283518",
+  "mode": "static",
+  "run": "auth-05",
+  "baseline": "<EXPERIMENT_ROOT>/section-7/baseline/runtime-data",
+  "baseline_verified": true,
+  "profile_sha256": "5efdc92ffab443627ebd81476ce1f46a7889705603a0d318bbebc262667d9e9c"
+}

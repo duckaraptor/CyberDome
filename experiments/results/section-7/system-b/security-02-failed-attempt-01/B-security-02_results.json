@@ -1,0 +1,18 @@
+{
+  "run": "B-security-02",
+  "workload_type": "access-control-effectiveness",
+  "browser": "WebKit",
+  "playwright_version": "1.65.3",
+  "fresh_browser_context": true,
+  "headless": false,
+  "home_verified": false,
+  "benchmark_start": null,
+  "benchmark_end": null,
+  "requests": [],
+  "completed_successfully": false,
+  "error": {
+    "stage": "authentication",
+    "type": "Error"
+  },
+  "browser_version": "27.2"
+}

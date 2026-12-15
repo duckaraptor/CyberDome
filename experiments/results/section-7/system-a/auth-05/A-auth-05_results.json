@@ -1,0 +1,22 @@
+{
+  "run": "A-auth-05",
+  "workload_type": "fresh-interactive-authentication",
+  "browser": "WebKit",
+  "playwright_version": "1.65.3",
+  "headless": false,
+  "fresh_browser_context": true,
+  "timeout_ms": 30000,
+  "expected_user": "Bob",
+  "expected_role": "Researcher",
+  "browser_version": "27.2",
+  "login_form_verified": true,
+  "credential_submission_observed": true,
+  "benchmark_start": "2026-12-07T15:51:22.710960+00:00",
+  "benchmark_end": "2026-12-07T15:51:23.112424+00:00",
+  "authentication_latency_ms": 401.069349,
+  "home_verified": true,
+  "completed_successfully": true,
+  "error": null,
+  "actual_user": "user_benchmark_01",
+  "actual_role": "Researcher"
+}

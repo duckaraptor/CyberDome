@@ -1,0 +1,8 @@
+{
+  "prepared_at": "2026-12-07T17:10:06.481768",
+  "mode": "adaptive",
+  "run": "security-pilot-01",
+  "baseline": "<EXPERIMENT_ROOT>/section-7/baseline/runtime-data",
+  "baseline_verified": true,
+  "profile_sha256": "5efdc92ffab443627ebd81476ce1f46a7889705603a0d318bbebc262667d9e9c"
+}

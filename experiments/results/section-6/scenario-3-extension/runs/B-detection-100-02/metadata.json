@@ -1,0 +1,9 @@
+{
+  "run": "B-detection-100-02",
+  "target_rpm": 100,
+  "baseline_sha256": "5efdc92ffab443627ebd81476ce1f46a7889705603a0d318bbebc262667d9e9c",
+  "error": null,
+  "pilot": false,
+  "transport": "Playwright APIRequestContext, sequential, no redirects",
+  "warmup": 10
+}

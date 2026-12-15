@@ -1,0 +1,13 @@
+{
+  "run": "B-detection-20-01",
+  "target_rpm": 20,
+  "attempted": 20,
+  "scored": 20,
+  "detected": 0,
+  "detection_pct": 0.0,
+  "max_risk": 0.105,
+  "mean_risk": 0.10142500000000002,
+  "verified": true,
+  "complete": true,
+  "error": null
+}

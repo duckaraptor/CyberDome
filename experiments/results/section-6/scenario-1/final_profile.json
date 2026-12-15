@@ -1,0 +1,38 @@
+{
+  "user_id_001": {
+    "requests": 31,
+    "hours": {
+      "17": 30,
+      "14": 1
+    },
+    "resources": {
+      "risk_monitoring": 31
+    },
+    "transitions": {
+      "risk_monitoring": {
+        "risk_monitoring": 31
+      }
+    },
+    "usual_requests": 6.794034421754032,
+    "session_minutes": 7.0745000000000005
+  },
+  "user_id_002": {
+    "requests": 28,
+    "hours": {
+      "14": 28
+    },
+    "resources": {
+      "resource_1": 28
+    },
+    "transitions": {
+      "resource_1": {
+        "resource_1": 25
+      },
+      "resource_2": {
+        "resource_1": 1
+      }
+    },
+    "usual_requests": 6.643734449304867,
+    "session_minutes": 8.782066666666667
+  }
+}

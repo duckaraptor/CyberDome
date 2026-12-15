@@ -1,0 +1,16 @@
+{
+  "run": "A-verification-01",
+  "benchmark_start": "2026-12-02T12:09:12.034Z",
+  "benchmark_end": "2026-12-02T12:09:28.881Z",
+  "warmup_expected": 10,
+  "warmup_completed": 10,
+  "requests_expected": 100,
+  "requests_completed": 100,
+  "requests_successful": 100,
+  "duration_seconds": 16.846,
+  "average_response_time_ms": 168.35,
+  "requests_per_second": 5.936127270568681,
+  "successful_requests_per_second": 5.936127270568681,
+  "completed_successfully": true,
+  "error": null
+}

@@ -1,0 +1,13 @@
+{
+  "user_002": [
+    "device_001",
+    "device_002"
+  ],
+  "user_003": [
+    "device_004",
+    "device_001",
+    "device_005",
+    "device_006",
+    "device_007"
+  ]
+}

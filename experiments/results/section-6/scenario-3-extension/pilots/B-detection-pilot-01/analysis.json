@@ -1,0 +1,13 @@
+{
+  "run": "B-detection-pilot-01",
+  "target_rpm": 20,
+  "attempted": 20,
+  "scored": 20,
+  "detected": 0,
+  "detection_pct": 0.0,
+  "max_risk": 0.1049,
+  "mean_risk": 0.101325,
+  "verified": true,
+  "complete": true,
+  "error": null
+}

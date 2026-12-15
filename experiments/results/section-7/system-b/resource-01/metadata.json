@@ -1,0 +1,8 @@
+{
+  "prepared_at": "2026-12-07T13:35:57.313022",
+  "mode": "adaptive",
+  "run": "resource-01",
+  "baseline": "<EXPERIMENT_ROOT>/section-7/baseline/runtime-data",
+  "baseline_verified": true,
+  "profile_sha256": "5efdc92ffab443627ebd81476ce1f46a7889705603a0d318bbebc262667d9e9c"
+}
