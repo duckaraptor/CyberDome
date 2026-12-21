@@ -78,13 +78,25 @@ def remember_device(username, device_id):
 
 # --- Location ------------------------------------------------------------------
 
+# Lab mode, for the experiments only (docs/lab-mode.md): the countries it can simulate.
+# SE and KE are on the low and medium risk lists, and ZZ is the lab configuration's high-risk country.
+LAB_COUNTRIES = {"SE", "KE", "ZZ"}
+
+
+def lab_country():
+    # The simulated country when lab mode is on and the country is allowed, otherwise None
+    if os.environ.get("CYBERDOME_LAB_MODE") != "1":
+        return None
+    simulated_country = os.environ.get("CYBERDOME_TEST_COUNTRY", "").upper()
+    return simulated_country if simulated_country in LAB_COUNTRIES else None
+
+
 @functools.lru_cache(maxsize=1024)
 def location_of(ip):
     # Local testing only: simulate a country without changing IP.
-    if os.environ.get("CYBERDOME_LAB_MODE") == "1":
-        simulated_country = os.environ.get("CYBERDOME_TEST_COUNTRY", "").upper()
-        if simulated_country in {"SE", "KE", "ZZ"}:
-            return simulated_country
+    simulated_country = lab_country()
+    if simulated_country:
+        return simulated_country
     # The country code of an IP address (for example 'SE'), the same format as the
     # risk lists in policyConfiguration.yml. Each IP is looked up once per process.
     try:

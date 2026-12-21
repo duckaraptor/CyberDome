@@ -77,7 +77,7 @@ local runtime baseline.
 
 Dry-run preparation examples:
 
-    python experiments/scripts/section-8/prepare_run.py --mode static-mfa --run A-volume-01-03
+    python experiments/scripts/section-8/prepare_run.py --mode static --run A-volume-01-03
 
     python experiments/scripts/section-8/prepare_run.py --mode adaptive --run B-volume-01-03
 

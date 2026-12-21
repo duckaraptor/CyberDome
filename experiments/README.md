@@ -3,8 +3,15 @@
 This directory preserves the experimental material used to evaluate
 CyberDome's static and adaptive Zero Trust authorization mechanisms.
 
-System A represents static authorization with MFA support.
+System A is static authorization: Task 1's policies (`riskMode: static`), with no MFA prompts.
 System B represents adaptive risk-based authorization.
+System A+MFA (`riskMode: static-mfa`) is the third system, added on
+19 December 2026. It asks for an OTP once per session on admin pages.
+
+Correction (2026-12-21): this README first said that System A is
+"static authorization with MFA support" and runs in `static-mfa` mode.
+All 23 System A runs recorded `mode: static`, so the data is plain Task 1,
+which is what Task 2 compares. Only the text was wrong.
 
 ## Repository structure
 
@@ -12,6 +19,7 @@ System B represents adaptive risk-based authorization.
 |---|---|
 | analysis/ | Analysis datasets and threshold calculations |
 | baseline/ | Pseudonymized baseline reference material |
+| config/ | The lab policy configuration that every run starts from |
 | figures/original/ | Original experimental figures |
 | figures/reconstructed/ | Reconstructed experimental figures |
 | results/section-6/ | Scenario and detection experiments |
@@ -34,6 +42,47 @@ authorization latency instrumentation and policy configuration.
 
 The experimental configuration should not automatically be treated
 as the final production configuration.
+
+The lab configuration is kept in `config/policyConfiguration.lab.yml`.
+On the original branch it was committed as the app's own
+`policyConfiguration.yml`, which made the app start in adaptive mode
+for everyone. Since 2026-12-21, `policyConfiguration.yml` has the app's
+defaults again, and `prepare_run.py` copies the lab configuration over
+it before each run. Lab mode itself is explained in `docs/lab-mode.md`.
+
+## Two sets of results
+
+The results in `results/` come from the first runs, from 26 November to
+9 December 2026, with the code at the experimental application commit
+above. We keep all of them.
+
+After those runs, the code changed in two ways that matter for the results:
+
+1. **The burst fix (2026-12-21, PR #6).** The Scenario 3 extension showed
+   that System B never flagged request bursts: the risk stayed at or below
+   0.105, even at 200 requests per minute. The cause was in the risk model.
+   It learned the user's usual number of requests on every allowed request,
+   so the usual number followed the burst. Now it is learned once per
+   finished 5-minute window. This changes the access frequency feature (F1)
+   for every System B request, so **every System B run has to be done again**.
+   The full explanation is in `docs/risk-model.md`, "Why the usual request
+   rate is learned per window".
+2. **System A+MFA (2026-12-19, PR #5)** became the third system. It needs a
+   new experiment that counts MFA prompts per session.
+
+What this means for each part of the archive:
+
+| Results | Status |
+|---|---|
+| System A, all sections | Still valid. Static mode doesn't use the risk model, so the fix doesn't change it. Not run again |
+| System B, all sections | Kept as the first results. Run again with the fixed code, in a separate folder |
+| Scenario 3 extension | Kept. It is the result that showed the flaw |
+| System A+MFA on the existing experiments | Same as System A, because no existing run opens an admin page that the user's role allows (`docs/system-a-mfa.md`). Not run |
+| Prompt count and admin attack (new) | New runs in all three systems |
+
+The new runs go in `results/after-fix/`, with the same layout as `results/`.
+The report shows the first and the new System B results side by side where
+they differ, and bases its conclusions on the new ones.
 
 ## Analysis environment
 

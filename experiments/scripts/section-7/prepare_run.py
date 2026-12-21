@@ -27,6 +27,9 @@ root = Path(os.environ["CYBERDOME_EXPERIMENT_ROOT"]).expanduser().resolve() / "s
 baseline = root / "baseline/runtime-data"
 data = repo / "data"
 config = repo / "policyConfiguration.yml"
+# Every run starts from the lab configuration (docs/lab-mode.md), not from whatever
+# policyConfiguration.yml holds now, so all runs use the same settings.
+lab_config = repo / "experiments/config/policyConfiguration.lab.yml"
 
 folders = {
     "static": "system-a",
@@ -75,7 +78,10 @@ if re.search(
 ):
     raise SystemExit("Stop CyberDome before continuing.")
 
-source = config.read_text()
+if not lab_config.is_file():
+    raise SystemExit(f"Lab configuration missing: {lab_config}")
+
+source = lab_config.read_text()
 
 updated, count = re.subn(
     r"(?m)^(\s*riskMode:\s*)"
@@ -88,6 +94,7 @@ if count != 1:
     raise SystemExit("Could not identify riskMode safely.")
 
 print(f"System mode: {args.mode}")
+print(f"Lab configuration: {lab_config}")
 print(f"Baseline: {baseline}")
 print(f"Run directory: {run_dir}")
 

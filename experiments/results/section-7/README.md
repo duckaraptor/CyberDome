@@ -1,7 +1,11 @@
 # Section 7: Comparative Evaluation
 
-Section 7 compares static authorization with MFA support
-(System A) and adaptive risk-based authorization (System B).
+Section 7 compares static authorization (System A, `riskMode: static`)
+and adaptive risk-based authorization (System B).
+
+Correction (2026-12-21): this README first said that System A has MFA
+support and uses `static-mfa` mode. All System A runs used `static`.
+See "Two sets of results" in experiments/README.md.
 
 ## Experiment inventory
 
@@ -109,12 +113,13 @@ experimental directory.
 
 ### Prepare a run
 
-System A uses static-mfa mode.
+System A uses static mode.
 System B uses adaptive mode.
+System A+MFA uses static-mfa mode.
 
 Dry-run examples:
 
-    python experiments/scripts/section-7/prepare_run.py --mode static-mfa --run A-resource-06
+    python experiments/scripts/section-7/prepare_run.py --mode static --run A-resource-06
 
     python experiments/scripts/section-7/prepare_run.py --mode adaptive --run B-resource-06
 

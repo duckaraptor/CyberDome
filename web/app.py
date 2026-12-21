@@ -21,10 +21,20 @@ from keycloak_config import (AUTHORIZATION_URL, INTROSPECTION_URL, ISSUER_URL, K
 import models  # registers the PAM database tables with db
 from monitor import start_monitor, stop_monitor
 from proxy_client import stop_node
-from request_context import load_device_id, save_device_cookie
+from request_context import LAB_COUNTRIES, lab_country, load_device_id, save_device_cookie
 from routes import access, auth, monitoring, policy_config, privileged_access, resources
 
 logging.basicConfig(level=logging.DEBUG)
+
+# Lab mode changes where requests seem to come from. That is only for the experiments, and in a
+# real system it would be a hole, so we say it loudly at start (docs/lab-mode.md).
+if os.environ.get('CYBERDOME_LAB_MODE') == '1':
+    if lab_country():
+        print(f"WARNING: lab mode is on. Every request gets the country {lab_country()}. "
+              "For the experiments only, see docs/lab-mode.md")
+    else:
+        print(f"WARNING: lab mode is on, but CYBERDOME_TEST_COUNTRY is not one of {sorted(LAB_COUNTRIES)}, "
+              "so the real location is used. See docs/lab-mode.md")
 
 app = Flask(__name__)
 

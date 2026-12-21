@@ -4,6 +4,33 @@ This file records the changes we make to CyberDome, newest first. For each fix w
 
 ## 2026-12-21
 
+### Added: the experiments archive and lab mode, with the lab settings kept apart
+
+Branch: `feat-experiments`, built on Hanna and Josefine's `feat-experimental-reproducibility`. The details are in `experiments/README.md` and the new `docs/lab-mode.md`.
+
+**What Hanna and Josefine added** (15 December 2026, commits `6fcf310` and `53a2063`):
+
+- `experiments/`: the scripts, pseudonymized data, results and figures of the first Task 2 runs (26 November to 9 December 2026), with a README for each section.
+- Lab mode: with `CYBERDOME_LAB_MODE=1`, every request gets the country in `CYBERDOME_TEST_COUNTRY` (`SE`, `KE` or `ZZ`). So we can test the location rules from localhost.
+- `CYBERDOME_AUTHZ_METRICS`: a CSV file with the authorization latency of each request (`web/proxy_client.py`).
+
+**What we saw when we merged it with `master`:**
+
+- The lab settings were committed as the app's own `policyConfiguration.yml` (`riskMode: adaptive`, and `ZZ` instead of `KP` on the high-risk list). So CyberDome would start as System B for everyone, and a real request from `KP` would no longer count as high risk.
+- The READMEs said that System A runs in `static-mfa` mode. All 23 System A runs recorded `mode: static`, so the data is right and only the text was wrong.
+- The System B results come from the code before the burst fix below, and System A+MFA had no results of its own yet.
+
+**What we changed:**
+
+- The lab settings are kept, unchanged, in `experiments/config/policyConfiguration.lab.yml`, and `policyConfiguration.yml` has the app's defaults again (`static`, `KP`). Both `prepare_run.py` scripts (sections 7 and 8) start every run from the lab file, and stop if it is missing.
+- The READMEs: the System A text is corrected, with a note that says so, and A+MFA is listed. `experiments/README.md` has a new section "Two sets of results". We keep all the first results, and say which ones are still valid. New runs go in `results/after-fix/`.
+- `web/request_context.py`: the lab check is its own function, `lab_country()`. It behaves the same.
+- `web/app.py`: a warning at start when lab mode is on. It names the simulated country, or says that the country isn't allowed.
+
+**Why we keep the first results:** the code changed after those runs, so some of them have to be run again. They are still our team's work, and they show how System B behaved before the fix. The report explains why the numbers changed.
+
+**Tests:** 145 unit tests pass. There are no unit tests for lab mode yet. We checked `lab_country()` by hand: `zz` gives `ZZ` for every request, and `KP` (not a lab country) keeps the real location, `LOCAL`. The commands are in `docs/lab-mode.md`. We still need to see the warning once when we start the stack.
+
 ### Fixed: request bursts were never flagged, because the usual request rate followed the burst
 
 Branch: `fix-burst-learning`. The full explanation, with a worked example, is in `docs/risk-model.md` ("Why the usual request rate is learned per window").
