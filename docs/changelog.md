@@ -31,7 +31,42 @@ Branch: `fix-burst-learning`. The full explanation, with a worked example, is in
 
 **Limit we know of:** an attacker who stays just under 4 times the usual number can still raise it slowly, by up to 30% per 5-minute window (baseline poisoning). The old code allowed the same, but much faster. Ideas for later are in `docs/risk-model.md`.
 
-**Tests:** 139 unit tests pass (3 new in `tests/test_risk.py`: the usual rate per finished window, a burst that is flagged at 4 times the usual number although its LOW requests are learned, and a profile from before the change).
+**Tests:** 145 unit tests pass, together with A+MFA (3 new in `tests/test_risk.py`: the usual rate per finished window, a burst that is flagged at 4 times the usual number although its LOW requests are learned, and a profile from before the change).
+
+### Changed: System A+MFA is part of the Task 2 results
+
+Branch: `feat-system-a-mfa`. The details are in `docs/system-a-mfa.md` ("In the Task 2 results").
+
+**What we decided:** on 19 December 2026, A+MFA became the third system in our Task 2 results, next to System A and System B. When we built it (see 2026-11-14 below), we planned it only for Proposal 3, and wanted to agree its use with our supervisor first.
+
+**Why:** System A never asks for MFA, so it can't show whether System B asks too often. A+MFA asks once per session on admin pages, like most real systems, so it is a fair baseline for counting prompts.
+
+**What this changes:**
+
+- No code changes. `docs/system-a-mfa.md` no longer says "not part of Task 2". It has a new section on what A+MFA means for each experiment, and what we expect.
+- The existing experiments give the same results in A+MFA as in System A, because none of them requests an admin page that the user's role allows. We don't run them again, and the report gives the reason.
+- New work for the experiments: a prompt-count experiment and an admin attack scenario in all three systems, and OTP handling in the scripts.
+- For normal sessions, System B can't ask for fewer prompts than A+MFA with our settings, because admin pages are always at least MEDIUM in System B. The results should show how many more prompts B asks for, and what it catches in return.
+
+## 2026-11-14
+
+### Added: System A+MFA, the baseline for MFA prompts
+
+Branch: `feat-system-a-mfa`. The details are in the new `docs/system-a-mfa.md`.
+
+**What we saw:** our research question (Proposal 3) asks whether adaptive authentication asks for MFA less often without losing security. System A never asks for MFA, so comparing prompts with it says nothing: any number is more than zero.
+
+**What we changed:**
+
+- New `riskMode: static-mfa`. It runs Task 1's policies P1 to P5, then the new policy **M1 Admin MFA**, then P6 (`cyberdome/policy.py`). M1 asks for an OTP on an admin resource, unless MFA was used in this login (the token's `acr` is 2). So it asks once per session.
+- The prompt uses the step-up from Task 2 step 3, and is logged as `STEP_UP_REQUIRED` with `step_up: otp` and the `session_id` (`cyberdome/networking.py`), so prompts are counted the same way as in System B.
+- `risk_mode()` now knows three modes. `static_mfa` also works, and anything unknown still runs `static`.
+
+**Why once per session:** asking on every admin page would make System B look much better, but only because the baseline is unrealistic. Once per session is how most real systems do admin MFA, and it matches System B, where a passed step-up covers the rest of the session.
+
+**Why a separate branch:** Task 2 compares System A and System B. A+MFA is extra, for Proposal 3, and we agree its use with our supervisor.
+
+**Tests:** 142 unit tests pass (6 new in `tests/test_policies.py`). We also ran node 2 and node 3's message code in this mode: an admin page gave `STEP_UP_REQUIRED` by M1, with the trust score, `step_up: otp` and the session in the audit entry, and no risk fields.
 
 ## 2026-11-13
 
