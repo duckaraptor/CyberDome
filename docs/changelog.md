@@ -2,6 +2,23 @@
 
 This file records the changes we make to CyberDome, newest first. For each fix we write what we saw, what was wrong and how we fixed it. Runtime-generated data is listed separately from intentional source and configuration changes.
 
+## 2026-12-21
+
+### Changed: System A+MFA is part of the Task 2 results
+
+Branch: `feat-system-a-mfa`. The details are in `docs/system-a-mfa.md` ("In the Task 2 results").
+
+**What we decided:** on 19 December 2026, A+MFA became the third system in our Task 2 results, next to System A and System B. When we built it (see 2026-11-14 below), we planned it only for Proposal 3, and wanted to agree its use with our supervisor first.
+
+**Why:** System A never asks for MFA, so it can't show whether System B asks too often. A+MFA asks once per session on admin pages, like most real systems, so it is a fair baseline for counting prompts.
+
+**What this changes:**
+
+- No code changes. `docs/system-a-mfa.md` no longer says "not part of Task 2". It has a new section on what A+MFA means for each experiment, and what we expect.
+- The existing experiments give the same results in A+MFA as in System A, because none of them requests an admin page that the user's role allows. We don't run them again, and the report gives the reason.
+- New work for the experiments: a prompt-count experiment and an admin attack scenario in all three systems, and OTP handling in the scripts.
+- For normal sessions, System B can't ask for fewer prompts than A+MFA with our settings, because admin pages are always at least MEDIUM in System B. The results should show how many more prompts B asks for, and what it catches in return.
+
 ## 2026-11-14
 
 ### Added: System A+MFA, the baseline for MFA prompts

@@ -1,6 +1,6 @@
 # System A+MFA
 
-A third system for the experiments: Task 1's static policies, plus "admin pages need MFA", once per session. It is the baseline for counting MFA prompts in our research question (Proposal 3), and is not part of Task 2's required comparison.
+A third system for the experiments: Task 1's static policies, plus "admin pages need MFA", once per session. It is the baseline for counting MFA prompts in our research question (Proposal 3). Since 19 December 2026 it is also the third system in our Task 2 results, next to System A and System B (see [In the Task 2 results](#in-the-task-2-results)).
 
 The code is policy M1 in `cyberdome/policy.py`. It runs with `riskMode: static-mfa` in `policyConfiguration.yml`.
 
@@ -45,12 +45,33 @@ Asking on every admin page request would give System A+MFA many more prompts, so
 
 Once per session is how most real systems do admin MFA. It also matches System B, where a passed step-up covers its level for the rest of the session (`policies.md`). So both systems are measured under the same rule, and the difference in prompts comes from the risk model only.
 
+## In the Task 2 results
+
+**Decided on 19 December 2026:** A+MFA is the third system in our Task 2 results, next to System A and System B. When we built it, we planned it only for Proposal 3.
+
+**Why:** the task asks us to compare the static and the adaptive approach, and our research question is about MFA prompts. System A never asks for MFA, so it can't show whether System B asks too often. A+MFA can.
+
+**What it means for each experiment:**
+
+| Experiment | A+MFA | Why |
+| --- | --- | --- |
+| 1A, 1B and the response-volume runs | Same results as System A, no new runs | They only request `/resource-1`, which is not an admin page |
+| 3A (access control) | Same results as System A | The admin requests come from bob, who doesn't have the role. P2 denies them before M1 runs |
+| Scenarios 1 to 4 | Same results as System A | They all use bob, who can't open admin pages |
+| Prompt count (new) | Runs in all three systems | Normal sessions: charlie's admin sessions, bob's normal sessions, and a few unusual but normal ones (a new laptop, travel). We count prompts per session and per hour |
+| Admin attack (new) | Runs in all three systems | For example Scenario 1 with charlie's stolen password. Without it, we never test "without losing security" against A+MFA |
+
+The report gives the reason for each "same results" row, so we don't need to run those again.
+
+For the new runs, the experiment scripts must pass the OTP. Today they stop at `STEP_UP_PENDING`. If a script doesn't pass the OTP, every later admin request in the session asks again, and the count comes out too high.
+
+**What we expect:** for normal sessions, System B can't ask for fewer prompts than A+MFA with our settings. Both systems start from a login with a password only (`acr` 1). In System B an admin page is always at least MEDIUM (`adminLevelBump`), so the first admin page in a session asks for an OTP in both systems. After that, B can ask more often (at HIGH, or at MEDIUM on a normal page), but not less. So the results should show how many more prompts B asks for, and what B catches that A+MFA doesn't. For example, A+MFA never asks bob for anything, even when someone else uses his password on normal pages.
+
 ## Choices and limits
 
 - **M1 only runs on requests the Task 1 policies allow.** A denied request is denied without a prompt, in both A+MFA and B. So A and A+MFA block the same requests, and A+MFA only adds friction.
 - **If `riskModel.mfaAcrValues` is empty, M1 doesn't ask.** An empty list is our fallback if OTP doesn't work (then no `acr` value means "MFA used"). M1 would then ask on every admin page forever, so it lets the request through instead. We would see this in the results, because A+MFA would show no prompts.
 - **The token's `acr` stays 2 for the whole session,** also after a token refresh. That is what "once per session" means here. A new login starts with `acr` 1 again.
-- **Not part of Task 2.** Task 2 compares System A and System B. A+MFA is on its own branch (`feat-system-a-mfa`), and we agree its use with our supervisor.
 
 ## Tests
 
